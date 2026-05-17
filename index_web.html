@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOGLIO CHIAMATA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f5f5f7; -webkit-font-smoothing: antialiased; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+        .apple-input { transition: all 0.2s ease; }
+        .apple-input:focus { outline: none; border-color: #0066cc; box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.15); }
+        @media print {
+            body { background-color: white !important; }
+            #app-container, #toast-container { display: none !important; }
+            #print-container { display: block !important; }
+            @page { size: A4 portrait; margin: 20mm; }
+        }
+    </style>
+</head>
+<body class="text-gray-900">
+
+    <div id="app-container" class="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold tracking-tight text-gray-900">FOGLIO CHIAMATA</h1>
+            <button id="btn-view-db" class="text-blue-600 font-medium hover:text-blue-800 transition px-4 py-2 rounded-xl hover:bg-blue-50 flex items-center gap-2">
+                <i data-lucide="database" class="w-5 h-5"></i> Vedi Database
+            </button>
+        </header>
+
+        <!-- FORM VIEW -->
+        <main id="view-form" class="flex-1 bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+            <form id="call-form" class="space-y-8">
+                <div class="space-y-2">
+                    <label for="cliente" class="block text-sm font-semibold text-gray-600 uppercase tracking-wider">Cliente</label>
+                    <input type="text" id="cliente" class="apple-input w-full text-xl p-4 border border-gray-300 rounded-2xl bg-gray-50/50" placeholder="Nome del cliente o azienda...">
+                </div>
+                <div class="space-y-2">
+                    <label for="riferimento" class="block text-sm font-semibold text-gray-600 uppercase tracking-wider">Riferimento</label>
+                    <input type="text" id="riferimento" class="apple-input w-full text-xl p-4 border border-gray-300 rounded-2xl bg-gray-50/50" placeholder="Lavoro di riferimento...">
+                </div>
+                <div class="space-y-3">
+                    <label class="block text-sm font-semibold text-gray-600 uppercase tracking-wider mb-4">Opzioni</label>
+                    <div class="grid sm:grid-cols-3 gap-4">
+                        <label class="flex items-center gap-4 p-5 border border-gray-200 rounded-2xl cursor-pointer hover:bg-gray-50 transition apple-input">
+                            <input type="radio" name="opzione" value="CONFERMA" class="w-6 h-6 text-blue-600 accent-blue-600 border-gray-300 focus:ring-blue-500">
+                            <span class="text-lg font-medium">CONFERMA</span>
+                        </label>
+                        <label class="flex items-center gap-4 p-5 border border-gray-200 rounded-2xl cursor-pointer hover:bg-gray-50 transition apple-input">
+                            <input type="radio" name="opzione" value="MODIFICA" class="w-6 h-6 text-blue-600 accent-blue-600 border-gray-300 focus:ring-blue-500">
+                            <span class="text-lg font-medium">MODIFICA</span>
+                        </label>
+                        <label class="flex items-center gap-4 p-5 border border-gray-200 rounded-2xl cursor-pointer hover:bg-gray-50 transition apple-input">
+                            <input type="radio" name="opzione" value="ALTRO" class="w-6 h-6 text-blue-600 accent-blue-600 border-gray-300 focus:ring-blue-500">
+                            <span class="text-lg font-medium">ALTRO</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label for="note" class="block text-sm font-semibold text-gray-600 uppercase tracking-wider">Note</label>
+                    <textarea id="note" rows="6" class="apple-input w-full text-xl p-4 border border-gray-300 rounded-2xl bg-gray-50/50 resize-none leading-relaxed" placeholder="Scrivi qui i dettagli della chiamata..."></textarea>
+                </div>
+                <div class="pt-6">
+                    <button type="button" id="btn-save-print" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xl py-5 px-6 rounded-2xl transition-all active:scale-[0.98] shadow-lg shadow-blue-600/30 flex justify-center items-center gap-3">
+                        <i data-lucide="printer" class="w-6 h-6"></i> SALVA E STAMPA
+                    </button>
+                </div>
+            </form>
+        </main>
+
+        <!-- DATABASE LIST VIEW -->
+        <main id="view-database" class="flex-1 bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8 hidden flex flex-col h-[80vh]">
+            <div class="flex justify-between items-center mb-6 gap-4 flex-wrap">
+                <button id="btn-back-form" class="text-gray-600 hover:text-gray-900 transition px-4 py-2 rounded-xl hover:bg-gray-100 flex items-center gap-2 font-medium">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i> Torna al Foglio
+                </button>
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" id="search-input" class="apple-input w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl bg-gray-50 text-base" placeholder="Cerca per cliente, riferimento, note...">
+                </div>
+            </div>
+            <div class="flex-1 overflow-x-auto border border-gray-200 rounded-2xl">
+                <table class="w-full text-left border-collapse whitespace-nowrap">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-200">
+                            <th class="py-4 px-4 text-sm font-semibold text-gray-600">Data e Ora</th>
+                            <th class="py-4 px-4 text-sm font-semibold text-gray-600">Cliente</th>
+                            <th class="py-4 px-4 text-sm font-semibold text-gray-600">Riferimento</th>
+                            <th class="py-4 px-4 text-sm font-semibold text-gray-600">Opzione</th>
+                            <th class="py-4 px-4 text-sm font-semibold text-gray-600 w-12"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="database-body" class="divide-y divide-gray-100 text-base"></tbody>
+                </table>
+                <div id="empty-state" class="hidden p-12 text-center text-gray-500">Nessun record trovato.</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL & PRINT CONTAINER-->
+    <div id="modal-overlay" class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-50 hidden flex justify-center items-center p-4">
+        <div class="bg-white rounded-3xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                <h3 class="text-xl font-bold text-gray-900">Dettaglio Chiamata</h3>
+                <button id="btn-close-modal" class="text-gray-400 hover:text-gray-700 bg-gray-200/50 hover:bg-gray-200 p-2 rounded-full transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 sm:p-8 overflow-y-auto" id="modal-content"></div>
+        </div>
+    </div>
+    <div id="print-container" class="hidden font-sans"></div>
+    <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2"></div>
+
+    <!-- SCRIPT COLLEGATO A PYTHON -->
+    <script>
+        lucide.createIcons();
+        let records = []; 
+
+        const viewForm = document.getElementById('view-form');
+        const viewDatabase = document.getElementById('view-database');
+        const btnViewDb = document.getElementById('btn-view-db');
+        const btnBackForm = document.getElementById('btn-back-form');
+        const btnSavePrint = document.getElementById('btn-save-print');
+        const dbBody = document.getElementById('database-body');
+        const searchInput = document.getElementById('search-input');
+        const emptyState = document.getElementById('empty-state');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const btnCloseModal = document.getElementById('btn-close-modal');
+        const modalContent = document.getElementById('modal-content');
+        const printContainer = document.getElementById('print-container');
+
+        // ====== NUOVO CODICE WEB ======
+        // Carica i record non appena la pagina è pronta nel browser
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRecords();
+        });
+
+        function loadRecords() {
+            // Richiede i dati alla rotta di Flask
+            fetch('/get_records')
+                .then(response => response.json())
+                .then(data => {
+                    records = data;
+                    renderTable(records);
+                })
+                .catch(e => console.error("Errore nel caricamento dei record:", e));
+        }
+
+        function renderTable(dataToRender) {
+            dbBody.innerHTML = '';
+            if (dataToRender.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                dataToRender.forEach(record => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-50 transition cursor-pointer group";
+                    tr.onclick = () => openModal(record);
+                    tr.innerHTML = `
+                        <td class="py-4 px-4 text-gray-900 font-medium">${record.data} <span class="text-gray-400 font-normal ml-1">${record.ora}</span></td>
+                        <td class="py-4 px-4 text-gray-800">${escapeHtml(record.cliente)}</td>
+                        <td class="py-4 px-4 text-gray-600">${escapeHtml(record.riferimento)}</td>
+                        <td class="py-4 px-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">${escapeHtml(record.opzione)}</span></td>
+                        <td class="py-4 px-4 text-right text-gray-400 group-hover:text-blue-600 transition"><i data-lucide="chevron-right" class="w-5 h-5 ml-auto"></i></td>
+                    `;
+                    dbBody.appendChild(tr);
+                });
+                lucide.createIcons(); 
+            }
+        }
+
+        // Search, View switching and Modal logic (Unchanged)
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            renderTable(records.filter(r => r.cliente.toLowerCase().includes(term) || r.riferimento.toLowerCase().includes(term) || r.note.toLowerCase().includes(term) || r.opzione.toLowerCase().includes(term)));
+        });
+
+        btnViewDb.addEventListener('click', () => { viewForm.classList.add('hidden'); viewDatabase.classList.remove('hidden'); btnViewDb.classList.add('hidden'); });
+        btnBackForm.addEventListener('click', () => { viewDatabase.classList.add('hidden'); viewForm.classList.remove('hidden'); btnViewDb.classList.remove('hidden'); searchInput.value = ''; renderTable(records); });
+        
+        function openModal(record) {
+            modalContent.innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex flex-wrap gap-4 items-center mb-6">
+                        <div class="bg-blue-50 text-blue-800 px-4 py-2 rounded-xl font-medium flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4"></i> ${record.data}</div>
+                        <div class="bg-blue-50 text-blue-800 px-4 py-2 rounded-xl font-medium flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4"></i> ${record.ora}</div>
+                    </div>
+                    <div><label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Cliente</label><div class="text-xl font-semibold text-gray-900">${escapeHtml(record.cliente)}</div></div>
+                    <div><label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Riferimento</label><div class="text-xl font-medium text-gray-800">${escapeHtml(record.riferimento)}</div></div>
+                    <div><label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Opzione Selezionata</label><div class="inline-block px-4 py-2 bg-gray-100 rounded-lg text-lg font-medium text-gray-900">${escapeHtml(record.opzione)}</div></div>
+                    <div><label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Note</label><div class="p-4 bg-gray-50 rounded-2xl text-lg text-gray-800 leading-relaxed whitespace-pre-wrap border border-gray-100">${escapeHtml(record.note)}</div></div>
+                </div>`;
+            lucide.createIcons(); modalOverlay.classList.remove('hidden');
+        }
+
+        btnCloseModal.addEventListener('click', () => modalOverlay.classList.add('hidden'));
+        modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) modalOverlay.classList.add('hidden'); });
+
+        btnSavePrint.addEventListener('click', async () => {
+            let valCliente = document.getElementById('cliente').value.trim() || "--VUOTO--";
+            let valRiferimento = document.getElementById('riferimento').value.trim() || "--VUOTO--";
+            let valNote = document.getElementById('note').value.trim() || "--VUOTO--";
+            let selectedOpzione = document.querySelector('input[name="opzione"]:checked');
+            let valOpzione = selectedOpzione ? selectedOpzione.value : "--VUOTO--";
+
+            const now = new Date();
+            const recordData = {
+                data: now.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                ora: now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
+                timestamp: now.getTime(),
+                cliente: valCliente, riferimento: valRiferimento, opzione: valOpzione, note: valNote
+            };
+
+            // SALVA NEL DATABASE PYTHON
+            try {
+                const btnOriginalText = btnSavePrint.innerHTML;
+                btnSavePrint.innerHTML = `<i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i> Salvataggio...`;
+                btnSavePrint.disabled = true;
+                lucide.createIcons();
+
+                // ====== NUOVO CODICE WEB ======
+                // Invia il record al server Flask tramite POST
+                await fetch('/save_record', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(recordData)
+                }).then(response => {
+                    if (!response.ok) throw new Error("Errore nel salvataggio lato server");
+                    return response.json();
+                });
+
+                showToast("Record salvato con successo!", "success");
+                document.getElementById('call-form').reset();
+                loadRecords(); // Aggiorna DB View
+                
+                btnSavePrint.innerHTML = btnOriginalText;
+                btnSavePrint.disabled = false;
+                lucide.createIcons();
+
+            } catch (error) {
+                showToast("Errore durante il salvataggio.", "error");
+                btnSavePrint.disabled = false;
+                return; 
+            }
+
+            // STAMPA
+            generatePrintLayout(recordData);
+            window.print();
+        });
+
+        function generatePrintLayout(data) {
+            printContainer.innerHTML = `
+                <div style="font-family: 'Inter', sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; color: #000;">
+                    <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 30px;"><h1 style="font-size: 28px; font-weight: bold; margin: 0; letter-spacing: 1px;">FOGLIO CHIAMATA</h1></div>
+                    <div style="display: flex; gap: 40px; margin-bottom: 30px; font-size: 18px;">
+                        <div><strong style="color: #555; text-transform: uppercase; font-size: 14px;">Data:</strong><br><span style="font-size: 20px; font-weight: 600;">${data.data}</span></div>
+                        <div><strong style="color: #555; text-transform: uppercase; font-size: 14px;">Ora:</strong><br><span style="font-size: 20px; font-weight: 600;">${data.ora}</span></div>
+                    </div>
+                    <div style="margin-bottom: 25px;"><div style="color: #555; text-transform: uppercase; font-size: 14px; font-weight: bold; margin-bottom: 5px;">Cliente</div><div style="font-size: 22px; padding: 15px; border: 1px solid #ccc; background: #fafafa; border-radius: 8px;">${escapeHtml(data.cliente)}</div></div>
+                    <div style="margin-bottom: 25px;"><div style="color: #555; text-transform: uppercase; font-size: 14px; font-weight: bold; margin-bottom: 5px;">Riferimento</div><div style="font-size: 22px; padding: 15px; border: 1px solid #ccc; background: #fafafa; border-radius: 8px;">${escapeHtml(data.riferimento)}</div></div>
+                    <div style="margin-bottom: 30px;"><div style="color: #555; text-transform: uppercase; font-size: 14px; font-weight: bold; margin-bottom: 5px;">Opzione Selezionata</div><div style="display: inline-block; font-size: 20px; padding: 10px 20px; border: 2px solid #000; border-radius: 8px; font-weight: bold;">${escapeHtml(data.opzione)}</div></div>
+                    <div><div style="color: #555; text-transform: uppercase; font-size: 14px; font-weight: bold; margin-bottom: 5px;">Note</div><div style="font-size: 20px; padding: 20px; border: 1px solid #ccc; background: #fafafa; border-radius: 8px; min-height: 200px; white-space: pre-wrap; line-height: 1.5;">${escapeHtml(data.note)}</div></div>
+                </div>`;
+        }
+
+        function escapeHtml(unsafe) { return unsafe ? unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;") : ""; }
+        function showToast(message, type = "info") {
+            const toast = document.createElement('div');
+            let bgClass = type === "success" ? "bg-green-600 text-white" : type === "error" ? "bg-red-600 text-white" : "bg-gray-800 text-white";
+            toast.className = `px-6 py-3 rounded-full shadow-xl font-medium text-sm transition-all duration-300 transform translate-y-10 opacity-0 ${bgClass}`;
+            toast.innerText = message;
+            document.getElementById('toast-container').appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-10', 'opacity-0'));
+            setTimeout(() => { toast.classList.add('translate-y-10', 'opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+    </script>
+</body>
+</html>
